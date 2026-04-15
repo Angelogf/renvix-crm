@@ -248,6 +248,9 @@
     <div class="page-title" id="pageTitle">Dashboard</div>
     <div class="topbar-right">
       <span style="font-size:11.5px;color:var(--text-dim)" id="topbarDate"></span>
+      <span style="font-size:12px;" id="syncStatus"></span>
+      <button class="btn btn-ghost" onclick="forceSyncFromSheets()" style="font-size:12px;padding:7px 12px" title="Buscar dados mais recentes">🔄</button>
+      <button class="btn btn-ghost" onclick="openModal('modalConfig')" style="font-size:12px;padding:7px 12px" title="Configurar Google Sheets">⚙️ Sheets</button>
       <button class="btn btn-primary" id="mainActionBtn" onclick="openMainModal()">+ Nova Operação</button>
     </div>
   </div>
@@ -448,6 +451,61 @@
   </div>
 </div>
 
+<!-- MODAL CONFIG SHEETS -->
+<div class="modal-overlay" id="modalConfig">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Configurar Google Sheets</div>
+      <button class="modal-close" onclick="closeModal('modalConfig')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:rgba(201,168,76,0.08);border:1px solid var(--gold-border);border-radius:10px;padding:18px;margin-bottom:20px;font-size:13.5px;line-height:1.7;color:var(--text)">
+        <div style="font-weight:700;color:var(--gold);margin-bottom:10px;font-size:14px">📋 Passo a passo para conectar</div>
+        <b>1.</b> Acessa <a href="https://sheets.google.com" target="_blank" style="color:var(--gold)">sheets.google.com</a> e cria uma planilha nova<br>
+        <b>2.</b> Clica em <b>Extensões → Apps Script</b><br>
+        <b>3.</b> Apaga o código que aparece e cola o código abaixo<br>
+        <b>4.</b> Clica em <b>Salvar</b> (ícone de disquete)<br>
+        <b>5.</b> Clica em <b>Implantar → Nova implantação</b><br>
+        <b>6.</b> Tipo: <b>App da Web</b> → Quem pode acessar: <b>Qualquer pessoa</b><br>
+        <b>7.</b> Clica em <b>Implantar</b> e copia o URL gerado<br>
+        <b>8.</b> Cola o URL abaixo e clica em Conectar
+      </div>
+
+      <div style="background:#0a1628;border:1px solid var(--gold-border);border-radius:8px;padding:14px;margin-bottom:20px;font-family:'DM Mono',monospace;font-size:11.5px;color:#60a5fa;line-height:1.8;overflow-x:auto;white-space:pre" id="scriptCode">const SS = SpreadsheetApp.getActiveSpreadsheet();
+
+function doGet(e) {
+  const action = e.parameter.action;
+  if (action === 'load') {
+    const sheet = SS.getSheetByName('dados') || SS.insertSheet('dados');
+    const val = sheet.getRange('A1').getValue();
+    const data = val ? JSON.parse(val) : {clientes:[],operacoes:[],bancos:[]};
+    return ContentService.createTextOutput(JSON.stringify({data}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  if (body.action === 'save') {
+    const sheet = SS.getSheetByName('dados') || SS.insertSheet('dados');
+    sheet.getRange('A1').setValue(JSON.stringify(body.data));
+  }
+  return ContentService.createTextOutput('ok');
+}</div>
+      <button class="btn btn-ghost" onclick="copyScript()" style="font-size:12px;padding:7px 14px;margin-bottom:20px">📋 Copiar código</button>
+
+      <div class="form-group">
+        <label>URL do Apps Script</label>
+        <input type="text" id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/..." style="font-size:13px" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modalConfig')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveScriptUrl()">🔗 Conectar</button>
+    </div>
+  </div>
+</div>
+
 <!-- CONFIRM -->
 <div class="modal-overlay" id="modalConfirm">
   <div class="confirm-box">
@@ -481,7 +539,73 @@ const ALL_STATUS=['Cadastro','Banco','Banco / Cadastro','Pausada','Aprovada','De
 const BANCO_COLORS=['#60a5fa','#2dd4a0','#f59e0b','#a78bfa','#f87171','#34d399','#fb923c','#818cf8'];
 
 function load(){try{const s=localStorage.getItem('renvix_crm_v4');if(s)data=JSON.parse(s);else{const old=localStorage.getItem('renvix_crm_v3');if(old){data=JSON.parse(old);}}}catch(e){}}
-function save(){localStorage.setItem('renvix_crm_v4',JSON.stringify(data));}
+function save(){
+  localStorage.setItem('renvix_crm_v4',JSON.stringify(data));
+  syncToSheets();
+}
+
+// ── GOOGLE SHEETS SYNC ──
+const SCRIPT_KEY='renvix_sheets_url';
+
+function getScriptUrl(){return localStorage.getItem(SCRIPT_KEY)||'';}
+function setScriptUrl(url){localStorage.setItem(SCRIPT_KEY,url);}
+
+let syncTimeout=null;
+let lastSyncTime=0;
+
+function syncToSheets(){
+  const url=getScriptUrl();if(!url)return;
+  clearTimeout(syncTimeout);
+  syncTimeout=setTimeout(async()=>{
+    try{
+      setSyncStatus('syncing');
+      await fetch(url,{method:'POST',mode:'no-cors',body:JSON.stringify({action:'save',data})});
+      lastSyncTime=Date.now();
+      setSyncStatus('ok');
+    }catch(e){setSyncStatus('error');}
+  },800);
+}
+
+async function loadFromSheets(){
+  const url=getScriptUrl();if(!url)return false;
+  try{
+    setSyncStatus('syncing');
+    const res=await fetch(url+'?action=load&t='+Date.now());
+    const json=await res.json();
+    if(json&&json.data){data=json.data;localStorage.setItem('renvix_crm_v4',JSON.stringify(data));setSyncStatus('ok');return true;}
+    setSyncStatus('ok');return false;
+  }catch(e){setSyncStatus('error');return false;}
+}
+
+function setSyncStatus(status){
+  const el=document.getElementById('syncStatus');if(!el)return;
+  const map={syncing:'🔄 Sincronizando...',ok:'✅ Sincronizado',error:'⚠️ Erro ao sincronizar'};
+  el.textContent=map[status]||'';
+  el.style.color=status==='ok'?'var(--green)':status==='error'?'var(--red)':'var(--text-dim)';
+}
+
+async function saveScriptUrl(){
+  const url=document.getElementById('sheetsUrlInput').value.trim();
+  if(!url){alert('Cole o URL do Google Apps Script.');return;}
+  setScriptUrl(url);
+  document.getElementById('sheetsUrlInput').value=url;
+  const ok=await loadFromSheets();
+  if(ok){render();alert('✅ Conectado com sucesso! Dados carregados do Google Sheets.');}
+  else alert('URL salvo! Se não carregou dados, verifique se o script está publicado corretamente.');
+  closeModal('modalConfig');
+}
+
+async function forceSyncFromSheets(){
+  const ok=await loadFromSheets();
+  if(ok){render();alert('✅ Dados atualizados do Google Sheets!');}
+  else alert('Nenhum dado encontrado ou erro de conexão.');
+}
+
+// Auto-sync a cada 30 segundos
+setInterval(async()=>{
+  const url=getScriptUrl();
+  if(url){const ok=await loadFromSheets();if(ok)render();}
+},30000);
 
 const viewMeta={'dashboard':{title:'Dashboard',btn:'+ Nova Operação'},'clientes-dash':{title:'Clientes',btn:'+ Novo Cliente'},'operacoes':{title:'Operações',btn:'+ Nova Operação'},'bancos':{title:'Bancos Parceiros',btn:'+ Novo Banco'},'situacao':{title:'Situação por Empresa',btn:'+ Nova Operação'},'kanban':{title:'Kanban de Operações',btn:'+ Nova Operação'}};
 
@@ -998,9 +1122,24 @@ function exportData(){
   const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='renvix_operacoes.csv';a.click();
 }
 
+function copyScript(){
+  const code=document.getElementById('scriptCode').textContent;
+  navigator.clipboard.writeText(code).then(()=>alert('✅ Código copiado!')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('✅ Código copiado!');
+  });
+}
+
 document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
 document.getElementById('topbarDate').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+
+// Carregar URL salvo
+const savedUrl=getScriptUrl();
+if(savedUrl){document.getElementById('sheetsUrlInput').value=savedUrl;}
+
 load();render();
+
+// Se tiver URL configurado, carrega do Sheets ao iniciar
+if(getScriptUrl()){loadFromSheets().then(ok=>{if(ok)render();});}
 </script>
 </body>
 </html>
