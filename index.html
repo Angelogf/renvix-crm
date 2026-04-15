@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Renvix — CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080e18;--bg2:#0d1624;--bg3:#111f35;
+    --gold:#c9a84c;--gold2:#e2c068;--gold-dim:rgba(201,168,76,0.12);--gold-border:rgba(201,168,76,0.25);
+    --text:#dfe6f0;--text-dim:#6b7f99;--white:#ffffff;
+    --green:#2dd4a0;--green-dim:rgba(45,212,160,0.1);
+    --amber:#f59e0b;--amber-dim:rgba(245,158,11,0.1);
+    --red:#f87171;--red-dim:rgba(248,113,113,0.1);
+    --blue:#60a5fa;--blue-dim:rgba(96,165,250,0.1);
+    --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.1);
+    --teal:#2dd4a0;--teal-dim:rgba(45,212,160,0.1);
+    --card:rgba(13,22,36,0.9);--radius:10px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 0%,rgba(201,168,76,0.06) 0%,transparent 55%),radial-gradient(ellipse 50% 60% at 85% 100%,rgba(13,22,36,0.95) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:rgba(8,14,24,0.97);border-right:1px solid var(--gold-border);display:flex;flex-direction:column;z-index:100;backdrop-filter:blur(24px);}
+  .logo-wrap{padding:28px 24px 24px;border-bottom:1px solid var(--gold-border);display:flex;flex-direction:column;align-items:flex-start;gap:7px;}
+  .logo-img{height:38px;object-fit:contain;filter:brightness(1.1);}
+  .logo-sub{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);opacity:0.7;}
+  .nav{padding:20px 12px;flex:1;display:flex;flex-direction:column;gap:3px;}
+  .nav-section{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);padding:16px 13px 6px;opacity:0.55;}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text-dim);transition:all 0.18s;border:1px solid transparent;letter-spacing:0.1px;}
+  .nav-item:hover{background:var(--gold-dim);color:var(--text);}
+  .nav-item.active{background:var(--gold-dim);color:var(--gold);border-color:var(--gold-border);}
+  .nav-icon{font-size:16px;width:22px;text-align:center;}
+
+  .main{margin-left:240px;min-height:100vh;position:relative;z-index:1;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 36px;border-bottom:1px solid var(--gold-border);background:rgba(8,14,24,0.7);backdrop-filter:blur(20px);position:sticky;top:0;z-index:50;}
+  .page-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--white);letter-spacing:0.3px;}
+  .topbar-right{display:flex;align-items:center;gap:12px;}
+
+  .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;font-family:'DM Sans',sans-serif;letter-spacing:0.2px;}
+  .btn-primary{background:var(--gold);color:#080e18;}
+  .btn-primary:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(201,168,76,0.3);}
+  .btn-ghost{background:transparent;color:var(--text-dim);border:1px solid var(--gold-border);}
+  .btn-ghost:hover{background:var(--gold-dim);color:var(--text);}
+  .btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.25);}
+  .btn-danger:hover{background:rgba(248,113,113,0.2);}
+
+  .content{padding:32px 36px;}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+  .kpi-card{background:var(--card);border:1px solid var(--gold-border);border-radius:var(--radius);padding:24px;position:relative;overflow:hidden;transition:transform 0.2s;backdrop-filter:blur(10px);}
+  .kpi-card:hover{transform:translateY(-2px);}
+  .kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);}
+  .kpi-label{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px;font-weight:500;}
+  .kpi-value{font-family:'DM Mono',monospace;font-size:30px;font-weight:500;color:var(--white);}
+  .kpi-sub{font-size:13px;color:var(--green);margin-top:8px;}
+
+  .pipeline{display:flex;gap:0;margin-bottom:28px;}
+  .pipe-stage{flex:1;background:var(--card);border:1px solid var(--gold-border);padding:16px 18px;cursor:pointer;transition:all 0.18s;}
+  .pipe-stage:first-child{border-radius:10px 0 0 10px;}
+  .pipe-stage:last-child{border-radius:0 10px 10px 0;}
+  .pipe-stage+.pipe-stage{border-left:none;}
+  .pipe-stage.active{background:var(--gold-dim);border-color:var(--gold);}
+  .pipe-stage:hover{background:rgba(201,168,76,0.07);}
+  .pipe-label{font-size:11px;color:var(--text-dim);letter-spacing:1.2px;text-transform:uppercase;font-weight:500;}
+  .pipe-count{font-family:'DM Mono',monospace;font-size:26px;color:var(--white);margin-top:6px;}
+  .pipe-value{font-size:12px;color:var(--gold);margin-top:3px;}
+
+  .table-wrap{background:var(--card);border:1px solid var(--gold-border);border-radius:var(--radius);overflow:hidden;backdrop-filter:blur(10px);}
+  .table-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--gold-border);flex-wrap:wrap;gap:10px;}
+  .table-title{font-size:15px;font-weight:600;color:var(--white);}
+  .search-input{background:rgba(255,255,255,0.04);border:1px solid var(--gold-border);border-radius:8px;padding:9px 14px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;width:210px;transition:all 0.18s;}
+  .search-input::placeholder{color:var(--text-dim);}
+  .search-input:focus{border-color:var(--gold);background:rgba(201,168,76,0.05);}
+  table{width:100%;border-collapse:collapse;}
+  th{padding:13px 20px;text-align:left;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-dim);border-bottom:1px solid var(--gold-border);font-weight:600;}
+  td{padding:15px 20px;font-size:14px;border-bottom:1px solid rgba(201,168,76,0.07);vertical-align:middle;line-height:1.5;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(201,168,76,0.035);}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;}
+  .badge-green{background:var(--green-dim);color:var(--green);}
+  .badge-amber{background:var(--amber-dim);color:var(--amber);}
+  .badge-red{background:var(--red-dim);color:var(--red);}
+  .badge-blue{background:var(--blue-dim);color:var(--blue);}
+  .badge-gold{background:var(--gold-dim);color:var(--gold);}
+  .badge-purple{background:var(--purple-dim);color:var(--purple);}
+  .badge-teal{background:var(--teal-dim);color:var(--teal);}
+  .badge::before{content:'●';font-size:8px;}
+
+  .company-name{font-weight:600;color:var(--white);font-size:14px;}
+  .company-cnpj{font-size:12px;color:var(--text-dim);font-family:'DM Mono',monospace;margin-top:2px;}
+  .mono{font-family:'DM Mono',monospace;}
+  .action-btns{display:flex;gap:6px;}
+  .icon-btn{width:30px;height:30px;border-radius:7px;border:1px solid var(--gold-border);background:transparent;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.18s;}
+  .icon-btn:hover{background:var(--gold-dim);color:var(--gold);border-color:var(--gold);}
+  .icon-btn.del:hover{background:var(--red-dim);color:var(--red);border-color:rgba(248,113,113,0.4);}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(8,14,24,0.88);backdrop-filter:blur(10px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--bg2);border:1px solid var(--gold-border);border-radius:14px;width:100%;max-width:660px;max-height:90vh;overflow-y:auto;animation:modalIn 0.22s ease;}
+  @keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;padding:24px 28px 20px;border-bottom:1px solid var(--gold-border);}
+  .modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--white);}
+  .modal-close{width:32px;height:32px;border-radius:7px;border:1px solid var(--gold-border);background:transparent;color:var(--text-dim);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.18s;}
+  .modal-close:hover{background:var(--red-dim);color:var(--red);}
+  .modal-body{padding:24px 28px;}
+  .modal-footer{padding:16px 28px 24px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--gold-border);}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .form-full{grid-column:1/-1;}
+  .form-group{display:flex;flex-direction:column;gap:7px;}
+  label{font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);font-weight:600;}
+  input,select,textarea{background:rgba(255,255,255,0.04);border:1px solid var(--gold-border);border-radius:8px;padding:11px 14px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:all 0.18s;width:100%;line-height:1.5;}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold);background:rgba(201,168,76,0.05);}
+  select option{background:var(--bg2);color:var(--text);}
+  textarea{resize:vertical;min-height:84px;}
+
+  .fee-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;}
+  .fee-calc{background:rgba(201,168,76,0.08);border:1px solid var(--gold-border);border-radius:8px;padding:11px 14px;font-family:'DM Mono',monospace;font-size:14px;color:var(--gold);}
+  .fee-calc-label{font-size:11px;color:var(--text-dim);margin-bottom:5px;letter-spacing:1px;text-transform:uppercase;font-weight:600;}
+
+  /* DETAIL PANEL */
+  .detail-panel{position:fixed;right:0;top:0;bottom:0;width:440px;background:var(--bg2);border-left:1px solid var(--gold-border);z-index:200;transform:translateX(100%);transition:transform 0.28s ease;overflow-y:auto;}
+  .detail-panel.open{transform:translateX(0);}
+  .detail-header{padding:24px 24px 18px;border-bottom:1px solid var(--gold-border);position:sticky;top:0;background:var(--bg2);z-index:1;}
+  .detail-header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;}
+  .detail-header-actions{display:flex;gap:7px;align-items:center;}
+  .detail-edit-btn{display:flex;align-items:center;gap:6px;padding:8px 15px;border-radius:7px;border:1px solid var(--gold-border);background:var(--gold-dim);color:var(--gold);cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+  .detail-edit-btn:hover{background:var(--gold);color:#080e18;}
+  .detail-close-btn{width:34px;height:34px;border-radius:7px;border:1px solid var(--gold-border);background:transparent;color:var(--text-dim);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all 0.18s;}
+  .detail-close-btn:hover{background:var(--red-dim);color:var(--red);}
+  .detail-company{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--white);font-weight:600;line-height:1.3;}
+  .detail-meta{font-size:13px;color:var(--text-dim);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;}
+  .detail-body{padding:24px;}
+  .detail-section{margin-bottom:24px;}
+  .detail-section-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--gold-dim);font-weight:600;}
+  .detail-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.035);}
+  .detail-key{font-size:13px;color:var(--text-dim);}
+  .detail-val{font-size:14px;color:var(--text);font-weight:500;text-align:right;}
+
+  /* OBS */
+  .obs-list{display:flex;flex-direction:column;gap:10px;}
+  .obs-item{background:rgba(255,255,255,0.03);border:1px solid var(--gold-border);border-radius:8px;padding:13px 14px;position:relative;padding-right:72px;transition:all 0.2s;}
+  .obs-item.done{background:rgba(255,255,255,0.015);border-color:rgba(201,168,76,0.1);opacity:0.6;}
+  .obs-item.done .obs-text{text-decoration:line-through;color:var(--text-dim);}
+  .obs-item.done .obs-author{color:var(--text-dim);}
+  .obs-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .obs-author{font-size:12px;font-weight:700;color:var(--gold);}
+  .obs-date{font-size:12px;color:var(--text-dim);}
+  .obs-text{font-size:14px;color:var(--text);line-height:1.6;}
+  .obs-actions{position:absolute;top:50%;right:10px;transform:translateY(-50%);display:flex;gap:5px;}
+  .obs-check{width:24px;height:24px;border-radius:6px;border:1px solid rgba(45,212,160,0.35);background:transparent;color:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;opacity:0.7;transition:all 0.18s;}
+  .obs-check:hover{opacity:1;background:var(--green-dim);}
+  .obs-check.checked{background:var(--green-dim);opacity:1;border-color:var(--green);}
+  .obs-del{width:24px;height:24px;border-radius:6px;border:1px solid rgba(248,113,113,0.3);background:transparent;color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;opacity:0.7;transition:all 0.18s;}
+  .obs-del:hover{opacity:1;background:var(--red-dim);}
+  .obs-input-row{display:flex;gap:8px;margin-top:14px;}
+  .obs-input-row input{flex:1;}
+
+  .confirm-box{background:var(--bg2);border:1px solid rgba(248,113,113,0.35);border-radius:12px;padding:28px;max-width:380px;text-align:center;}
+  .confirm-title{font-size:17px;font-weight:600;color:var(--white);margin-bottom:10px;}
+  .confirm-text{font-size:14px;color:var(--text-dim);margin-bottom:22px;line-height:1.6;}
+  .confirm-btns{display:flex;gap:10px;justify-content:center;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .tag{display:inline-block;background:var(--gold-dim);color:var(--gold);border-radius:4px;padding:2px 9px;font-size:12px;font-family:'DM Mono',monospace;}
+  .filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  select.filter-select{width:auto;padding:8px 13px;font-size:13px;}
+  .empty{text-align:center;padding:60px 20px;color:var(--text-dim);}
+  .empty-icon{font-size:36px;margin-bottom:12px;opacity:0.4;}
+  .empty-text{font-size:14px;}
+  ::-webkit-scrollbar{width:5px;height:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:rgba(201,168,76,0.25);border-radius:3px;}
+
+  /* CLIENTES DASHBOARD */
+  .cli-dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;}
+  .cli-dash-card{background:var(--card);border:1px solid var(--gold-border);border-radius:var(--radius);padding:22px;backdrop-filter:blur(10px);transition:transform 0.18s;}
+  .cli-dash-card:hover{transform:translateY(-2px);}
+  .cli-dash-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+  .cli-dash-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--white);}
+  .cli-dash-seg{font-size:12px;color:var(--text-dim);margin-top:3px;}
+  .cli-dash-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .cli-kpi{background:rgba(255,255,255,0.03);border-radius:7px;padding:10px 12px;}
+  .cli-kpi-label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dim);margin-bottom:5px;font-weight:500;}
+  .cli-kpi-val{font-family:'DM Mono',monospace;font-size:16px;color:var(--white);}
+  .cli-dash-ops-title{font-size:11px;color:var(--text-dim);margin-bottom:9px;letter-spacing:1px;text-transform:uppercase;font-weight:600;}
+  .cli-op-mini{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:13.5px;cursor:pointer;}
+  .cli-op-mini:hover{color:var(--gold);}
+  .cli-op-mini:last-child{border-bottom:none;}
+
+  /* CHART */
+  .chart-section{margin-bottom:16px;}
+  .chart-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--gold-dim);font-weight:600;}
+  .bar-group{margin-bottom:9px;}
+  .bar-label{font-size:12px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;}
+  .bar-track{height:22px;background:rgba(255,255,255,0.04);border-radius:4px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding:0 9px;font-size:11px;font-family:'DM Mono',monospace;font-weight:500;transition:width 0.6s ease;white-space:nowrap;overflow:hidden;min-width:60px;}
+  /* KANBAN */
+  .kanban-wrap{display:flex;gap:14px;overflow-x:auto;padding-bottom:16px;align-items:flex-start;}
+  .kanban-col{min-width:260px;max-width:260px;display:flex;flex-direction:column;gap:0;}
+  .kanban-col-header{padding:13px 16px;border-radius:10px 10px 0 0;border:1px solid var(--gold-border);border-bottom:none;display:flex;align-items:center;justify-content:space-between;background:rgba(13,22,36,0.95);}
+  .kanban-col-title{font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;}
+  .kanban-col-meta{display:flex;align-items:center;gap:7px;}
+  .kanban-col-count{font-family:'DM Mono',monospace;font-size:12px;background:rgba(255,255,255,0.07);color:var(--text-dim);border-radius:10px;padding:2px 8px;}
+  .kanban-col-vol{font-family:'DM Mono',monospace;font-size:11px;color:var(--gold);opacity:0.8;}
+  .kanban-cards{min-height:120px;padding:9px;border:1px solid var(--gold-border);border-top:none;border-radius:0 0 10px 10px;background:rgba(8,14,24,0.5);display:flex;flex-direction:column;gap:9px;}
+  .kanban-card{background:var(--card);border:1px solid var(--gold-border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:all 0.18s;position:relative;overflow:hidden;}
+  .kanban-card:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:0 4px 18px rgba(0,0,0,0.3);}
+  .kanban-card-empresa{font-size:14px;font-weight:700;color:var(--white);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kanban-card-banco{font-size:12.5px;color:var(--text-dim);margin-bottom:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .kanban-card-valor{font-family:'DM Mono',monospace;font-size:15px;font-weight:600;color:var(--gold);margin-bottom:7px;}
+  .kanban-card-row{display:flex;align-items:center;justify-content:space-between;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.05);}
+  .kanban-card-produto{font-size:11.5px;color:var(--text-dim);background:rgba(255,255,255,0.04);padding:3px 8px;border-radius:4px;}
+  .kanban-card-fee{font-size:11.5px;font-family:'DM Mono',monospace;color:var(--green);}
+  .kanban-add{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border:1px dashed rgba(201,168,76,0.2);border-radius:7px;cursor:pointer;color:var(--text-dim);font-size:13px;transition:all 0.18s;margin-top:2px;}
+  .kanban-add:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+  .kanban-empty{text-align:center;padding:22px 10px;color:var(--text-dim);font-size:13px;opacity:0.5;}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="logo-wrap">
+    <img src="https://renvix.com.br/wp-content/uploads/2025/09/RENVIX-11-2048x588-1-1024x294.png" class="logo-img" alt="Renvix" onerror="this.style.display='none';document.getElementById('lf').style.display='block'" />
+    <div id="lf" style="display:none;font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);font-weight:700;letter-spacing:1px">RENVIX</div>
+    <div class="logo-sub">Credit Management</div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Menu</div>
+    <div class="nav-item active" onclick="showView('dashboard')"><span class="nav-icon">◈</span> Dashboard</div>
+    <div class="nav-item" onclick="showView('clientes-dash')"><span class="nav-icon">◉</span> Clientes</div>
+    <div class="nav-item" onclick="showView('operacoes')"><span class="nav-icon">◐</span> Operações</div>
+    <div class="nav-item" onclick="showView('bancos')"><span class="nav-icon">◑</span> Bancos Parceiros</div>
+    <div class="nav-item" onclick="showView('situacao')"><span class="nav-icon">▦</span> Situação</div>
+    <div class="nav-item" onclick="showView('kanban')"><span class="nav-icon">⊞</span> Kanban</div>
+    <div class="nav-section">Sistema</div>
+    <div class="nav-item" onclick="exportData()"><span class="nav-icon">↗</span> Exportar CSV</div>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <span style="font-size:11.5px;color:var(--text-dim)" id="topbarDate"></span>
+      <button class="btn btn-primary" id="mainActionBtn" onclick="openMainModal()">+ Nova Operação</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Operações Ativas</div><div class="kpi-value" id="kpi-op">0</div><div class="kpi-sub">Em andamento</div></div>
+        <div class="kpi-card"><div class="kpi-label">Volume Total</div><div class="kpi-value" id="kpi-vol">R$ —</div><div class="kpi-sub">Crédito intermediado</div></div>
+        <div class="kpi-card"><div class="kpi-label">Fee Total Estimado</div><div class="kpi-value" id="kpi-fee">R$ —</div><div class="kpi-sub" style="color:var(--gold)">Soma dos fees</div></div>
+        <div class="kpi-card"><div class="kpi-label">Clientes Ativos</div><div class="kpi-value" id="kpi-cli">0</div><div class="kpi-sub">Empresas cadastradas</div></div>
+      </div>
+      <div style="margin-bottom:10px;font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim)">Pipeline de Operações</div>
+      <div class="pipeline">
+        <div class="pipe-stage active" onclick="filterByStatus('Cadastro')"><div class="pipe-label">Cadastro</div><div class="pipe-count" id="ps-cad">0</div><div class="pipe-value" id="pv-cad">—</div></div>
+        <div class="pipe-stage" onclick="filterByStatus('Banco')"><div class="pipe-label">Banco</div><div class="pipe-count" id="ps-banco">0</div><div class="pipe-value" id="pv-banco">—</div></div>
+        <div class="pipe-stage" onclick="filterByStatus('Pausada')"><div class="pipe-label">Pausada</div><div class="pipe-count" id="ps-paus">0</div><div class="pipe-value" id="pv-paus">—</div></div>
+        <div class="pipe-stage" onclick="filterByStatus('Aprovada')"><div class="pipe-label">Aprovada</div><div class="pipe-count" id="ps-apr">0</div><div class="pipe-value" id="pv-apr">—</div></div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Operações Recentes</div>
+          <button class="btn btn-ghost" onclick="showView('operacoes')" style="font-size:12px;padding:7px 14px">Ver todas →</button>
+        </div>
+        <table><thead><tr><th>Cliente</th><th>Banco</th><th>Valor</th><th>Produto</th><th>Finalidade</th><th>Fee</th><th>Status</th></tr></thead>
+        <tbody id="recentOpsTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CLIENTES DASHBOARD -->
+    <div class="view" id="view-clientes-dash">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px">
+        <div style="font-size:13px;color:var(--text-dim)">Visão individual por cliente com comparativo por banco</div>
+        <div style="display:flex;gap:10px">
+          <input class="search-input" placeholder="🔍  Buscar cliente..." oninput="filterCliDash(this.value)" style="width:200px" />
+          <button class="btn btn-primary" onclick="openClienteModal()" style="font-size:12.5px;padding:8px 16px">+ Novo Cliente</button>
+        </div>
+      </div>
+      <div class="cli-dash-grid" id="cliDashGrid"></div>
+    </div>
+
+    <!-- OPERAÇÕES -->
+    <div class="view" id="view-operacoes">
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Operações <span class="tag" id="opCount">0</span></div>
+          <div class="filter-row">
+            <select class="filter-select" onchange="filterOperacoes()" id="filterStatus">
+              <option value="">Todos os status</option>
+              <option>Cadastro</option><option>Banco</option><option>Banco / Cadastro</option><option>Pausada</option><option>Aprovada</option>
+              <option>Declinada Banco</option><option>Declinada Cliente</option><option>Declinada Renvix</option>
+            </select>
+            <input class="search-input" placeholder="🔍  Buscar..." oninput="filterOperacoes()" id="searchOp" style="width:180px" />
+          </div>
+        </div>
+        <table><thead><tr><th>Cliente</th><th>Banco</th><th>Valor</th><th>Produto</th><th>Finalidade</th><th>Taxa</th><th>Fee %</th><th>Fee R$</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="operacoesTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- BANCOS -->
+    <div class="view" id="view-bancos">
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-title">Bancos Parceiros <span class="tag" id="bancoCount">0</span></div>
+          <button class="btn btn-primary" onclick="openBancoModal()" style="font-size:12.5px;padding:8px 16px">+ Adicionar Banco</button>
+        </div>
+        <table><thead><tr><th>Banco</th><th>Contato / Gerente</th><th>Produtos</th><th>Operações</th><th>Ações</th></tr></thead>
+        <tbody id="bancosTable"></tbody></table>
+      </div>
+    </div>
+
+    <!-- SITUAÇÃO -->
+    <div class="view" id="view-situacao">
+      <div class="table-wrap">
+        <div class="table-header" style="flex-wrap:wrap;gap:10px">
+          <div class="table-title">Situação por Empresa <span class="tag" id="sitCount">0</span></div>
+          <div class="filter-row" style="flex-wrap:wrap;gap:8px">
+            <input class="search-input" id="sitSearch" placeholder="🔍  Empresa ou banco..." oninput="renderSituacao()" style="width:190px" />
+            <select class="filter-select" id="sitFilterEmpresa" onchange="renderSituacao()"><option value="">Todas as empresas</option></select>
+            <select class="filter-select" id="sitFilterBanco" onchange="renderSituacao()"><option value="">Todos os bancos</option></select>
+            <select class="filter-select" id="sitFilterProduto" onchange="renderSituacao()"><option value="">Todos os produtos</option></select>
+            <select class="filter-select" id="sitFilterStatus" onchange="renderSituacao()">
+              <option value="">Todos os status</option>
+              <option>Cadastro</option><option>Banco</option><option>Banco / Cadastro</option><option>Pausada</option><option>Aprovada</option>
+              <option>Declinada Banco</option><option>Declinada Cliente</option><option>Declinada Renvix</option>
+            </select>
+            <button class="btn btn-ghost" onclick="clearSitFiltros()" style="font-size:12px;padding:7px 12px">✕ Limpar</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr>
+            <th style="cursor:pointer;user-select:none" onclick="sortSit('empresa')">Empresa <span id="sort-empresa"></span></th>
+            <th style="cursor:pointer;user-select:none" onclick="sortSit('banco')">Banco <span id="sort-banco"></span></th>
+            <th style="cursor:pointer;user-select:none" onclick="sortSit('produto')">Produto <span id="sort-produto"></span></th>
+            <th>Finalidade</th>
+            <th style="cursor:pointer;user-select:none" onclick="sortSit('valor')">Valor <span id="sort-valor"></span></th>
+            <th style="cursor:pointer;user-select:none" onclick="sortSit('feePerc')">Fee % <span id="sort-feePerc"></span></th>
+            <th>Fee R$</th>
+            <th style="cursor:pointer;user-select:none" onclick="sortSit('responsavel')">Responsável <span id="sort-responsavel"></span></th>
+            <th style="cursor:pointer;user-select:none" onclick="sortSit('status')">Status <span id="sort-status"></span></th>
+            <th>Ações</th>
+          </tr></thead>
+          <tbody id="situacaoTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- KANBAN -->
+    <div class="view" id="view-kanban">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+        <div style="font-size:13px;color:var(--text-dim)">Visão Kanban — clique no card para ver detalhes ou editar status</div>
+        <input class="search-input" id="kanbanSearch" placeholder="🔍  Buscar empresa..." oninput="renderKanban()" style="width:200px" />
+      </div>
+      <div class="kanban-wrap" id="kanbanWrap"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL OPERAÇÃO -->
+<div class="modal-overlay" id="modalOperacao">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="modalOpTitle">Nova Operação</div><button class="modal-close" onclick="closeModal('modalOperacao')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Cliente *</label><select id="opCliente"><option value="">Selecione o cliente...</option></select></div>
+        <div class="form-group"><label>Banco *</label><select id="opBanco"><option value="">Selecione o banco...</option></select></div>
+        <div class="form-group"><label>Valor Solicitado (R$) *</label><input type="text" id="opValor" placeholder="Ex: 5.000.000" oninput="formatCurrency(this);calcFee()" /></div>
+        <div class="form-group"><label>Produto de Crédito</label>
+          <select id="opProduto"><option>CCB</option><option>CRI</option><option>CRA</option><option>FIDC</option><option>Crédito Estruturado</option><option>Crédito Rural</option><option>Capital de Giro</option><option>Antecipação de Recebíveis</option><option>Consórcio Contemplado Auto</option><option>Consórcio Contemplado Imóveis</option><option>Financiamento Imobiliário</option><option>BNDES</option><option>Outro</option></select>
+        </div>
+        <div class="form-group form-full"><label>Finalidade</label><input type="text" id="opFinalidade" placeholder="Ex: Expansão de planta, Capital de Giro..." /></div>
+        <div class="form-group form-full">
+          <label>Fee da Operação</label>
+          <div class="fee-row">
+            <div><div class="fee-calc-label">Percentual (%)</div><input type="text" id="opFeePerc" placeholder="Ex: 3,0" oninput="calcFee()" /></div>
+            <div><div class="fee-calc-label">Valor Calculado</div><div class="fee-calc" id="feeCalcDisplay">— informe o valor e o %</div></div>
+          </div>
+        </div>
+        <div class="form-group"><label>Taxa Proposta (% a.a.)</label><input type="text" id="opTaxa" placeholder="Ex: 12,5" /></div>
+        <div class="form-group"><label>Prazo (meses)</label><input type="number" id="opPrazo" placeholder="Ex: 36" /></div>
+        <div class="form-group"><label>Garantias</label><input type="text" id="opGarantia" placeholder="Ex: Imóvel, Recebíveis..." /></div>
+        <div class="form-group"><label>Status</label>
+          <select id="opStatus">
+            <option>Cadastro</option><option>Banco</option><option>Banco / Cadastro</option><option>Pausada</option><option>Aprovada</option>
+            <option>Declinada Banco</option><option>Declinada Cliente</option><option>Declinada Renvix</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Responsável</label><input type="text" id="opResponsavel" placeholder="Nome do responsável" /></div>
+        <div class="form-group form-full"><label>Observações Iniciais</label><textarea id="opObs" placeholder="Contexto da operação, necessidade do cliente..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalOperacao')">Cancelar</button><button class="btn btn-primary" onclick="saveOperacao()">Salvar Operação</button></div>
+  </div>
+</div>
+
+<!-- MODAL CLIENTE -->
+<div class="modal-overlay" id="modalCliente">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="modalCliTitle">Novo Cliente</div><button class="modal-close" onclick="closeModal('modalCliente')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Razão Social *</label><input type="text" id="cliRazao" placeholder="Nome da empresa" /></div>
+        <div class="form-group"><label>CNPJ</label><input type="text" id="cliCnpj" placeholder="00.000.000/0000-00" oninput="formatCNPJ(this)" /></div>
+        <div class="form-group"><label>Nome do Contato</label><input type="text" id="cliContato" placeholder="Diretor / CFO..." /></div>
+        <div class="form-group"><label>Telefone / WhatsApp</label><input type="text" id="cliTel" placeholder="(00) 00000-0000" /></div>
+        <div class="form-group"><label>E-mail</label><input type="email" id="cliEmail" placeholder="contato@empresa.com.br" /></div>
+        <div class="form-group"><label>Segmento</label><select id="cliSegmento"><option>Agronegócio</option><option>Construção Civil</option><option>Indústria</option><option>Logística</option><option>Saúde</option><option>Tecnologia</option><option>Varejo</option><option>Serviços</option><option>Outro</option></select></div>
+        <div class="form-group"><label>Faturamento Anual (R$)</label><input type="text" id="cliFat" placeholder="Ex: 25.000.000" oninput="formatCurrency(this)" /></div>
+        <div class="form-group"><label>Cidade / UF</label><input type="text" id="cliCidade" placeholder="Ex: Belo Horizonte / MG" /></div>
+        <div class="form-group"><label>Crédito Necessário (R$)</label><input type="text" id="cliCredNec" placeholder="Ex: 5.000.000" oninput="formatCurrency(this)" /></div>
+        <div class="form-group"></div>
+        <div class="form-group form-full"><label>Observações</label><textarea id="cliObs" placeholder="Perfil do cliente, relacionamento, histórico..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalCliente')">Cancelar</button><button class="btn btn-primary" onclick="saveCliente()">Salvar Cliente</button></div>
+  </div>
+</div>
+
+<!-- MODAL BANCO -->
+<div class="modal-overlay" id="modalBanco">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Banco Parceiro</div><button class="modal-close" onclick="closeModal('modalBanco')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Nome do Banco *</label><input type="text" id="bancoNome" placeholder="Ex: Itaú BBA" /></div>
+        <div class="form-group"><label>Gerente / Contato</label><input type="text" id="bancoGerente" placeholder="Nome do gerente" /></div>
+        <div class="form-group"><label>Telefone</label><input type="text" id="bancoTel" placeholder="(00) 00000-0000" /></div>
+        <div class="form-group"><label>E-mail</label><input type="email" id="bancoEmail" placeholder="gerente@banco.com.br" /></div>
+        <div class="form-group form-full"><label>Produtos Oferecidos</label><input type="text" id="bancoProdutos" placeholder="Ex: CCB, FIDC, Capital de Giro..." /></div>
+        <div class="form-group form-full"><label>Observações</label><textarea id="bancoObs" placeholder="Condições, limites, relacionamento..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modalBanco')">Cancelar</button><button class="btn btn-primary" onclick="saveBanco()">Salvar</button></div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="modal-overlay" id="modalConfirm">
+  <div class="confirm-box">
+    <div class="confirm-title">Confirmar exclusão</div>
+    <div class="confirm-text" id="confirmText">Tem certeza?</div>
+    <div class="confirm-btns"><button class="btn btn-ghost" onclick="closeModal('modalConfirm')">Cancelar</button><button class="btn btn-danger" id="confirmBtn">Excluir</button></div>
+  </div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <div class="detail-header-top">
+      <div class="detail-company" id="detailCompany">—</div>
+      <div class="detail-header-actions">
+        <button class="detail-edit-btn" id="detailEditBtn" onclick="editFromDetail()">✏️ Editar</button>
+        <button class="detail-close-btn" onclick="closeDetail()">✕</button>
+      </div>
+    </div>
+    <div class="detail-meta" id="detailMeta"></div>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</div>
+
+<script>
+let data={clientes:[],operacoes:[],bancos:[]};
+let editingOp=null,editingCli=null,pendingDelete=null,currentView='dashboard',currentDetailOpId=null;
+
+const ACTIVE_STATUS=['Cadastro','Banco','Pausada','Aprovada'];
+const ALL_STATUS=['Cadastro','Banco','Banco / Cadastro','Pausada','Aprovada','Declinada Banco','Declinada Cliente','Declinada Renvix'];
+const BANCO_COLORS=['#60a5fa','#2dd4a0','#f59e0b','#a78bfa','#f87171','#34d399','#fb923c','#818cf8'];
+
+function load(){try{const s=localStorage.getItem('renvix_crm_v4');if(s)data=JSON.parse(s);else{const old=localStorage.getItem('renvix_crm_v3');if(old){data=JSON.parse(old);}}}catch(e){}}
+function save(){localStorage.setItem('renvix_crm_v4',JSON.stringify(data));}
+
+const viewMeta={'dashboard':{title:'Dashboard',btn:'+ Nova Operação'},'clientes-dash':{title:'Clientes',btn:'+ Novo Cliente'},'operacoes':{title:'Operações',btn:'+ Nova Operação'},'bancos':{title:'Bancos Parceiros',btn:'+ Novo Banco'},'situacao':{title:'Situação por Empresa',btn:'+ Nova Operação'},'kanban':{title:'Kanban de Operações',btn:'+ Nova Operação'}};
+
+function showView(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  const idx=['dashboard','clientes-dash','operacoes','bancos','situacao','kanban'].indexOf(view);
+  if(idx>=0)document.querySelectorAll('.nav-item')[idx].classList.add('active');
+  currentView=view;
+  document.getElementById('pageTitle').textContent=viewMeta[view]?.title||'';
+  document.getElementById('mainActionBtn').textContent=viewMeta[view]?.btn||'';
+  if(view==='situacao')renderSituacao();
+  else if(view==='kanban')renderKanban();
+  else render();
+}
+
+function openMainModal(){
+  if(currentView==='clientes-dash')openClienteModal();
+  else if(currentView==='bancos')openBancoModal();
+  else openOperacaoModal();
+}
+
+function formatCurrency(el){let v=el.value.replace(/\D/g,'');if(!v){el.value='';return;}el.value=parseInt(v).toLocaleString('pt-BR');}
+function formatCNPJ(el){let v=el.value.replace(/\D/g,'').substring(0,14);v=v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');el.value=v;}
+function parseCurrency(str){if(!str)return 0;return parseFloat(str.replace(/\./g,'').replace(',','.'))||0;}
+function parsePerc(str){if(!str)return 0;return parseFloat(str.replace(',','.'))||0;}
+function fmtBRL(n){if(!n)return'R$ —';if(n>=1e9)return'R$ '+(n/1e9).toFixed(1).replace('.',',')+' B';if(n>=1e6)return'R$ '+(n/1e6).toFixed(1).replace('.',',')+' M';if(n>=1e3)return'R$ '+(n/1e3).toFixed(0)+' K';return'R$ '+n.toLocaleString('pt-BR');}
+function fmtBRLFull(n){if(!n)return'—';return'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2);}
+function today(){return new Date().toLocaleDateString('pt-BR');}
+
+function calcFee(){
+  const val=parseCurrency(document.getElementById('opValor').value);
+  const perc=parsePerc(document.getElementById('opFeePerc').value);
+  const display=document.getElementById('feeCalcDisplay');
+  if(val&&perc)display.textContent='💰 '+fmtBRLFull(val*(perc/100));
+  else display.textContent='— informe o valor e o %';
+}
+
+function getFeeValue(op){
+  const val=parseCurrency(op.valor);const perc=parsePerc(op.feePerc);
+  if(val&&perc)return val*(perc/100);return 0;
+}
+
+function statusBadge(s){
+  const m={
+    'Cadastro':'badge-blue','Banco':'badge-amber','Banco / Cadastro':'badge-teal','Pausada':'badge-gold','Aprovada':'badge-green',
+    'Declinada Banco':'badge-red','Declinada Cliente':'badge-purple','Declinada Renvix':'badge-red'
+  };
+  return`<span class="badge ${m[s]||'badge-blue'}">${s}</span>`;
+}
+
+function render(){renderKPIs();renderPipeline();renderRecentOps();renderCliDash();renderOperacoes();renderBancos();updateSelects();}
+
+function renderKPIs(){
+  const ops=data.operacoes.filter(o=>ACTIVE_STATUS.includes(o.status));
+  const vol=ops.reduce((s,o)=>s+parseCurrency(o.valor),0);
+  const totalFee=ops.reduce((s,o)=>s+getFeeValue(o),0);
+  document.getElementById('kpi-op').textContent=ops.length;
+  document.getElementById('kpi-vol').textContent=fmtBRL(vol);
+  document.getElementById('kpi-fee').textContent=fmtBRL(totalFee);
+  document.getElementById('kpi-cli').textContent=data.clientes.length;
+}
+
+function renderPipeline(){
+  [['Cadastro','cad'],['Banco','banco'],['Pausada','paus'],['Aprovada','apr']].forEach(([s,id])=>{
+    const ops=data.operacoes.filter(o=>o.status===s);
+    const vol=ops.reduce((t,o)=>t+parseCurrency(o.valor),0);
+    document.getElementById('ps-'+id).textContent=ops.length;
+    document.getElementById('pv-'+id).textContent=vol?fmtBRL(vol):'—';
+  });
+}
+
+function renderRecentOps(){
+  const tbody=document.getElementById('recentOpsTable');
+  const ops=[...data.operacoes].slice(-5).reverse();
+  if(!ops.length){tbody.innerHTML=`<tr><td colspan="7"><div class="empty"><div class="empty-icon">◈</div><div class="empty-text">Nenhuma operação cadastrada ainda.</div></div></td></tr>`;return;}
+  tbody.innerHTML=ops.map(op=>{
+    const cli=data.clientes.find(c=>c.id===op.clienteId);
+    const fee=getFeeValue(op);
+    return`<tr><td><div class="company-name">${cli?cli.razao:'—'}</div></td><td>${op.banco||'—'}</td><td class="mono">${op.valor?'R$ '+op.valor:'—'}</td><td>${op.produto||'—'}</td><td style="color:var(--text-dim);font-size:12.5px">${op.finalidade||'—'}</td><td class="mono" style="color:var(--gold)">${fee?fmtBRL(fee):(op.feePerc?op.feePerc+'%':'—')}</td><td>${statusBadge(op.status)}</td></tr>`;
+  }).join('');
+}
+
+function renderCliDash(q){
+  const grid=document.getElementById('cliDashGrid');
+  let clientes=[...data.clientes];
+  if(q)clientes=clientes.filter(c=>c.razao.toLowerCase().includes(q.toLowerCase()));
+  if(!clientes.length){grid.innerHTML=`<div style="grid-column:1/-1"><div class="empty"><div class="empty-icon">◉</div><div class="empty-text">Nenhum cliente cadastrado ainda.</div></div></div>`;return;}
+  grid.innerHTML=clientes.map(c=>{
+    const ops=data.operacoes.filter(o=>o.clienteId===c.id);
+    const totalOps=ops.reduce((s,o)=>s+parseCurrency(o.valor),0);
+    const needed=parseCurrency(c.credNec);
+
+    // chart
+    let chartHtml='';
+    if(ops.length>0){
+      const allVals=[needed,...ops.map(o=>parseCurrency(o.valor))].filter(v=>v>0);
+      const maxVal=Math.max(...allVals,1);
+      chartHtml=`<div class="chart-section">
+        <div class="chart-title">Comparativo por Banco</div>
+        ${needed?`<div class="bar-group">
+          <div class="bar-label"><span style="color:var(--gold)">Necessidade do Cliente</span><span class="mono" style="color:var(--gold);font-size:11px">${fmtBRL(needed)}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.min((needed/maxVal)*100,100)}%;background:rgba(201,168,76,0.2);border:1px solid rgba(201,168,76,0.4);color:var(--gold)">${fmtBRL(needed)}</div></div>
+        </div>`:''}
+        ${ops.map((op,i)=>{
+          const v=parseCurrency(op.valor);
+          const pct=v?Math.min((v/maxVal)*100,100):2;
+          const color=BANCO_COLORS[i%BANCO_COLORS.length];
+          return`<div class="bar-group">
+            <div class="bar-label">
+              <span style="color:${color};font-weight:600">${op.banco||'Banco'} <span style="opacity:0.6;font-size:10px;font-weight:400">${op.produto||''}</span></span>
+              <span style="display:flex;align-items:center;gap:6px"><span class="mono" style="color:${color};font-size:11px">${fmtBRL(v)}</span>${statusBadge(op.status)}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}22;border:1px solid ${color}55;color:${color}">${v?fmtBRL(v):''}</div></div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+
+    return`<div class="cli-dash-card">
+      <div class="cli-dash-header">
+        <div><div class="cli-dash-name">${c.razao}</div><div class="cli-dash-seg">${c.segmento||'—'} · ${c.cidade||'—'}</div></div>
+        <div style="display:flex;gap:5px"><button class="icon-btn" onclick="editCliente('${c.id}')">✏️</button><button class="icon-btn del" onclick="confirmDelete('cli','${c.id}','${c.razao.replace(/'/g,"\\'")}')">🗑</button></div>
+      </div>
+      <div class="cli-dash-kpis" style="grid-template-columns:1fr">
+        <div class="cli-kpi"><div class="cli-kpi-label">Operações</div><div class="cli-kpi-val">${ops.length}</div></div>
+      </div>
+      ${chartHtml}
+      ${ops.length?`
+        <div class="cli-dash-ops-title" style="margin-top:4px">Operações</div>
+        ${ops.map(op=>`<div class="cli-op-mini" onclick="openOpDetail('${op.id}')"><span>${op.banco||'—'} · ${op.produto||'—'}</span><span style="display:flex;gap:8px;align-items:center"><span class="mono" style="color:var(--gold);font-size:11.5px">${op.valor?'R$ '+op.valor:'—'}</span>${statusBadge(op.status)}</span></div>`).join('')}
+        <button class="btn btn-ghost" style="width:100%;margin-top:12px;font-size:12px;padding:7px" onclick="newOpForClient('${c.id}')">+ Nova Operação</button>
+      `:`<div style="font-size:12.5px;color:var(--text-dim);text-align:center;padding:12px 0">Nenhuma operação vinculada</div><button class="btn btn-primary" style="width:100%;margin-top:8px;font-size:12px;padding:7px" onclick="newOpForClient('${c.id}')">+ Adicionar Operação</button>`}
+    </div>`;
+  }).join('');
+}
+
+function filterCliDash(q){renderCliDash(q);}
+function newOpForClient(clienteId){openOperacaoModal();setTimeout(()=>{document.getElementById('opCliente').value=clienteId;},60);}
+
+function renderOperacoes(filterS,searchQ){
+  const tbody=document.getElementById('operacoesTable');
+  let ops=[...data.operacoes];
+  if(filterS)ops=ops.filter(o=>o.status===filterS);
+  if(searchQ){const q=searchQ.toLowerCase();ops=ops.filter(o=>{const cli=data.clientes.find(c=>c.id===o.clienteId);return(cli&&cli.razao.toLowerCase().includes(q))||(o.banco||'').toLowerCase().includes(q)||(o.finalidade||'').toLowerCase().includes(q);});}
+  document.getElementById('opCount').textContent=ops.length;
+  if(!ops.length){tbody.innerHTML=`<tr><td colspan="10"><div class="empty"><div class="empty-icon">◐</div><div class="empty-text">Nenhuma operação encontrada.</div></div></td></tr>`;return;}
+  tbody.innerHTML=ops.map(op=>{
+    const cli=data.clientes.find(c=>c.id===op.clienteId);
+    const fee=getFeeValue(op);
+    return`<tr><td><div class="company-name">${cli?cli.razao:'—'}</div></td><td>${op.banco||'—'}</td><td class="mono" style="color:var(--white);font-weight:600">${op.valor?'R$ '+op.valor:'—'}</td><td>${op.produto||'—'}</td><td style="color:var(--text-dim);font-size:12.5px">${op.finalidade||'—'}</td><td class="mono">${op.taxa?op.taxa+'% a.a.':'—'}</td><td class="mono" style="color:var(--gold)">${op.feePerc?op.feePerc+'%':'—'}</td><td class="mono" style="color:var(--gold)">${fee?fmtBRL(fee):'—'}</td><td>${statusBadge(op.status)}</td><td><div class="action-btns"><button class="icon-btn" onclick="openOpDetail('${op.id}')">👁</button><button class="icon-btn" onclick="editOperacao('${op.id}')">✏️</button><button class="icon-btn del" onclick="confirmDelete('op','${op.id}','operação')">🗑</button></div></td></tr>`;
+  }).join('');
+}
+
+function renderBancos(){
+  const tbody=document.getElementById('bancosTable');
+  document.getElementById('bancoCount').textContent=data.bancos.length;
+  if(!data.bancos.length){tbody.innerHTML=`<tr><td colspan="5"><div class="empty"><div class="empty-icon">◑</div><div class="empty-text">Nenhum banco parceiro cadastrado.</div></div></td></tr>`;return;}
+  tbody.innerHTML=data.bancos.map(b=>{
+    const ops=data.operacoes.filter(o=>o.banco===b.nome).length;
+    return`<tr><td><div class="company-name">${b.nome}</div><div class="company-cnpj">${b.email||''}</div></td><td><div style="font-size:13px">${b.gerente||'—'}</div><div style="font-size:11.5px;color:var(--text-dim)">${b.tel||''}</div></td><td style="font-size:12.5px;color:var(--text-dim)">${b.produtos||'—'}</td><td><span class="tag">${ops} ops</span></td><td><div class="action-btns"><button class="icon-btn del" onclick="confirmDelete('banco','${b.id}','${b.nome.replace(/'/g,"\\'")}')">🗑</button></div></td></tr>`;
+  }).join('');
+}
+
+function updateSelects(){
+  const cs=document.getElementById('opCliente'),bs=document.getElementById('opBanco');
+  const cc=cs.value,cb=bs.value;
+  cs.innerHTML='<option value="">Selecione o cliente...</option>'+data.clientes.map(c=>`<option value="${c.id}">${c.razao}</option>`).join('');
+  bs.innerHTML='<option value="">Selecione o banco...</option>'+data.bancos.map(b=>`<option value="${b.nome}">${b.nome}</option>`).join('');
+  if(cc)cs.value=cc;if(cb)bs.value=cb;
+}
+
+function openOperacaoModal(preClienteId){
+  editingOp=null;
+  document.getElementById('modalOpTitle').textContent='Nova Operação';
+  ['opValor','opTaxa','opPrazo','opGarantia','opObs','opFinalidade','opResponsavel','opFeePerc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('feeCalcDisplay').textContent='— informe o valor e o %';
+  document.getElementById('opCliente').selectedIndex=0;document.getElementById('opBanco').selectedIndex=0;
+  document.getElementById('opStatus').value='Cadastro';updateSelects();
+  if(preClienteId)setTimeout(()=>{document.getElementById('opCliente').value=preClienteId;},60);
+  openModal('modalOperacao');
+}
+
+function editOperacao(id){
+  const op=data.operacoes.find(o=>o.id===id);if(!op)return;
+  editingOp=id;document.getElementById('modalOpTitle').textContent='Editar Operação';updateSelects();
+  document.getElementById('opCliente').value=op.clienteId||'';document.getElementById('opBanco').value=op.banco||'';
+  document.getElementById('opValor').value=op.valor||'';document.getElementById('opProduto').value=op.produto||'CCB';
+  document.getElementById('opFinalidade').value=op.finalidade||'';document.getElementById('opTaxa').value=op.taxa||'';
+  document.getElementById('opPrazo').value=op.prazo||'';document.getElementById('opStatus').value=op.status||'Cadastro';
+  document.getElementById('opGarantia').value=op.garantia||'';document.getElementById('opResponsavel').value=op.responsavel||'';
+  document.getElementById('opFeePerc').value=op.feePerc||'';document.getElementById('opObs').value='';
+  calcFee();openModal('modalOperacao');
+}
+
+function editFromDetail(){
+  if(currentDetailOpId)editOperacao(currentDetailOpId);
+}
+
+function saveOperacao(){
+  const clienteId=document.getElementById('opCliente').value,banco=document.getElementById('opBanco').value,valor=document.getElementById('opValor').value;
+  if(!clienteId||!banco||!valor){alert('Preencha: Cliente, Banco e Valor.');return;}
+  const obsText=document.getElementById('opObs').value.trim();
+  const feePerc=document.getElementById('opFeePerc').value;
+  if(editingOp){
+    const op=data.operacoes.find(o=>o.id===editingOp);
+    op.clienteId=clienteId;op.banco=banco;op.valor=valor;op.produto=document.getElementById('opProduto').value;
+    op.finalidade=document.getElementById('opFinalidade').value;op.taxa=document.getElementById('opTaxa').value;
+    op.prazo=document.getElementById('opPrazo').value;op.status=document.getElementById('opStatus').value;
+    op.garantia=document.getElementById('opGarantia').value;op.responsavel=document.getElementById('opResponsavel').value;op.feePerc=feePerc;
+    if(obsText){if(!op.observacoes)op.observacoes=[];op.observacoes.push({id:uid(),autor:op.responsavel||'Equipe',data:today(),texto:obsText});}
+  }else{
+    const obs=[];if(obsText)obs.push({id:uid(),autor:document.getElementById('opResponsavel').value||'Equipe',data:today(),texto:obsText});
+    data.operacoes.push({id:uid(),clienteId,banco,valor,produto:document.getElementById('opProduto').value,finalidade:document.getElementById('opFinalidade').value,taxa:document.getElementById('opTaxa').value,prazo:document.getElementById('opPrazo').value,status:document.getElementById('opStatus').value,garantia:document.getElementById('opGarantia').value,responsavel:document.getElementById('opResponsavel').value,feePerc,observacoes:obs,criadoEm:today()});
+  }
+  save();render();closeModal('modalOperacao');
+  if(editingOp)openOpDetail(editingOp);
+}
+
+function openClienteModal(){
+  editingCli=null;document.getElementById('modalCliTitle').textContent='Novo Cliente';
+  ['cliRazao','cliCnpj','cliContato','cliTel','cliEmail','cliFat','cliCidade','cliObs','cliCredNec'].forEach(id=>document.getElementById(id).value='');
+  openModal('modalCliente');
+}
+
+function editCliente(id){
+  const c=data.clientes.find(x=>x.id===id);if(!c)return;
+  editingCli=id;document.getElementById('modalCliTitle').textContent='Editar Cliente';
+  document.getElementById('cliRazao').value=c.razao||'';document.getElementById('cliCnpj').value=c.cnpj||'';
+  document.getElementById('cliContato').value=c.contato||'';document.getElementById('cliTel').value=c.tel||'';
+  document.getElementById('cliEmail').value=c.email||'';document.getElementById('cliSegmento').value=c.segmento||'Outro';
+  document.getElementById('cliFat').value=c.faturamento||'';document.getElementById('cliCidade').value=c.cidade||'';
+  document.getElementById('cliObs').value=c.obs||'';document.getElementById('cliCredNec').value=c.credNec||'';
+  openModal('modalCliente');
+}
+
+function saveCliente(){
+  const razao=document.getElementById('cliRazao').value.trim();if(!razao){alert('Informe a Razão Social.');return;}
+  const obj={razao,cnpj:document.getElementById('cliCnpj').value,contato:document.getElementById('cliContato').value,tel:document.getElementById('cliTel').value,email:document.getElementById('cliEmail').value,segmento:document.getElementById('cliSegmento').value,faturamento:document.getElementById('cliFat').value,cidade:document.getElementById('cliCidade').value,obs:document.getElementById('cliObs').value,credNec:document.getElementById('cliCredNec').value};
+  if(editingCli)Object.assign(data.clientes.find(x=>x.id===editingCli),obj);
+  else data.clientes.push({id:uid(),criadoEm:today(),...obj});
+  save();render();closeModal('modalCliente');
+}
+
+function openBancoModal(){['bancoNome','bancoGerente','bancoTel','bancoEmail','bancoProdutos','bancoObs'].forEach(id=>document.getElementById(id).value='');openModal('modalBanco');}
+function saveBanco(){
+  const nome=document.getElementById('bancoNome').value.trim();if(!nome){alert('Informe o nome do banco.');return;}
+  data.bancos.push({id:uid(),nome,gerente:document.getElementById('bancoGerente').value,tel:document.getElementById('bancoTel').value,email:document.getElementById('bancoEmail').value,produtos:document.getElementById('bancoProdutos').value,obs:document.getElementById('bancoObs').value});
+  save();render();closeModal('modalBanco');
+}
+
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function confirmDelete(type,id,name){
+  pendingDelete={type,id};
+  document.getElementById('confirmText').textContent=`Deseja excluir "${name}"? Esta ação não pode ser desfeita.`;
+  document.getElementById('confirmBtn').onclick=executeDelete;openModal('modalConfirm');
+}
+function executeDelete(){
+  if(!pendingDelete)return;
+  const{type,id}=pendingDelete;
+  if(type==='op')data.operacoes=data.operacoes.filter(o=>o.id!==id);
+  else if(type==='cli')data.clientes=data.clientes.filter(c=>c.id!==id);
+  else if(type==='banco')data.bancos=data.bancos.filter(b=>b.id!==id);
+  save();render();closeModal('modalConfirm');pendingDelete=null;
+}
+
+function openOpDetail(opId){
+  const op=data.operacoes.find(o=>o.id===opId);if(!op)return;
+  currentDetailOpId=opId;
+  const cli=data.clientes.find(c=>c.id===op.clienteId);
+  document.getElementById('detailCompany').textContent=op.banco?`${cli?cli.razao:'—'} · ${op.banco}`:(cli?cli.razao:'Operação');
+  document.getElementById('detailMeta').innerHTML=`<span>${op.criadoEm||'—'}</span>${statusBadge(op.status)}`;
+  const fee=getFeeValue(op);
+  document.getElementById('detailBody').innerHTML=`
+    <div class="detail-section">
+      <div class="detail-section-title">Dados da Operação</div>
+      <div class="detail-row"><span class="detail-key">Cliente</span><span class="detail-val">${cli?cli.razao:'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Banco</span><span class="detail-val">${op.banco||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Produto</span><span class="detail-val">${op.produto||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Finalidade</span><span class="detail-val">${op.finalidade||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Valor Solicitado</span><span class="detail-val mono" style="color:var(--white)">${op.valor?'R$ '+op.valor:'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Fee %</span><span class="detail-val mono" style="color:var(--gold)">${op.feePerc?op.feePerc+'%':'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Fee R$</span><span class="detail-val mono" style="color:var(--gold)">${fee?fmtBRLFull(fee):'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Taxa</span><span class="detail-val mono">${op.taxa?op.taxa+'% a.a.':'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Prazo</span><span class="detail-val">${op.prazo?op.prazo+' meses':'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Garantias</span><span class="detail-val">${op.garantia||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Responsável</span><span class="detail-val">${op.responsavel||'—'}</span></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Observações & Histórico</div>
+      <div class="obs-list">
+        ${(op.observacoes||[]).length?
+          op.observacoes.map(o=>`<div class="obs-item${o.done?' done':''}"><div class="obs-header"><span class="obs-author">${o.autor}</span><span class="obs-date">${o.data}</span></div><div class="obs-text">${o.texto}</div><div class="obs-actions"><button class="obs-check${o.done?' checked':''}" onclick="toggleObs('${opId}','${o.id}')" title="${o.done?'Desmarcar':'Marcar como ok'}">${o.done?'✓':'✓'}</button><button class="obs-del" onclick="deleteObs('${opId}','${o.id}')" title="Apagar">✕</button></div></div>`).join('')
+          :'<div style="font-size:13px;color:var(--text-dim)">Nenhuma observação registrada.</div>'}
+      </div>
+      <div class="obs-input-row"><input type="text" id="newObsInput" placeholder="Adicionar observação..." /><button class="btn btn-primary" style="padding:8px 14px;font-size:12px" onclick="addObs('${opId}')">+ Add</button></div>
+    </div>
+    <div style="margin-top:4px">
+      <label style="display:block;margin-bottom:8px">Atualizar Status</label>
+      <select onchange="updateStatus('${opId}',this.value)" style="width:100%">
+        ${ALL_STATUS.map(s=>`<option ${op.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>`;
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function closeDetail(){document.getElementById('detailPanel').classList.remove('open');currentDetailOpId=null;}
+
+function addObs(opId){
+  const input=document.getElementById('newObsInput'),text=input.value.trim();if(!text)return;
+  const op=data.operacoes.find(o=>o.id===opId);if(!op)return;
+  if(!op.observacoes)op.observacoes=[];
+  op.observacoes.push({id:uid(),autor:op.responsavel||'Equipe',data:today(),texto:text});
+  save();input.value='';openOpDetail(opId);
+}
+
+function deleteObs(opId,obsId){
+  const op=data.operacoes.find(o=>o.id===opId);if(!op)return;
+  op.observacoes=op.observacoes.filter(o=>o.id!==obsId);
+  save();openOpDetail(opId);
+}
+
+function toggleObs(opId,obsId){
+  const op=data.operacoes.find(o=>o.id===opId);if(!op)return;
+  const obs=op.observacoes.find(o=>o.id===obsId);if(!obs)return;
+  obs.done=!obs.done;
+  save();openOpDetail(opId);
+}
+
+function updateStatus(opId,status){
+  const op=data.operacoes.find(o=>o.id===opId);if(op){op.status=status;save();render();openOpDetail(opId);}
+}
+
+function filterOperacoes(){renderOperacoes(document.getElementById('filterStatus').value,document.getElementById('searchOp').value);}
+function filterByStatus(status){showView('operacoes');document.getElementById('filterStatus').value=status;filterOperacoes();}
+
+// ── SITUAÇÃO ──
+let sitSort={col:'empresa',dir:'asc'};
+
+function renderSituacao(){
+  const search=(document.getElementById('sitSearch').value||'').toLowerCase();
+  const fEmp=document.getElementById('sitFilterEmpresa').value;
+  const fBanco=document.getElementById('sitFilterBanco').value;
+  const fProd=document.getElementById('sitFilterProduto').value;
+  const fStatus=document.getElementById('sitFilterStatus').value;
+
+  let ops=[...data.operacoes];
+
+  // populate dropdowns dynamically
+  const empSel=document.getElementById('sitFilterEmpresa');
+  const bancoSel=document.getElementById('sitFilterBanco');
+  const prodSel=document.getElementById('sitFilterProduto');
+  const curEmp=empSel.value,curBanco=bancoSel.value,curProd=prodSel.value;
+  const empresas=[...new Set(ops.map(o=>{const c=data.clientes.find(x=>x.id===o.clienteId);return c?c.razao:'';}).filter(Boolean))].sort();
+  const bancos=[...new Set(ops.map(o=>o.banco).filter(Boolean))].sort();
+  const produtos=[...new Set(ops.map(o=>o.produto).filter(Boolean))].sort();
+  empSel.innerHTML='<option value="">Todas as empresas</option>'+empresas.map(e=>`<option value="${e}">${e}</option>`).join('');
+  bancoSel.innerHTML='<option value="">Todos os bancos</option>'+bancos.map(b=>`<option value="${b}">${b}</option>`).join('');
+  prodSel.innerHTML='<option value="">Todos os produtos</option>'+produtos.map(p=>`<option value="${p}">${p}</option>`).join('');
+  if(curEmp)empSel.value=curEmp;
+  if(curBanco)bancoSel.value=curBanco;
+  if(curProd)prodSel.value=curProd;
+
+  // filter
+  ops=ops.filter(o=>{
+    const cli=data.clientes.find(c=>c.id===o.clienteId);
+    const empName=cli?cli.razao:'';
+    if(fEmp&&empName!==fEmp)return false;
+    if(fBanco&&o.banco!==fBanco)return false;
+    if(fProd&&o.produto!==fProd)return false;
+    if(fStatus&&o.status!==fStatus)return false;
+    if(search){
+      const haystack=(empName+' '+(o.banco||'')+' '+(o.produto||'')+' '+(o.finalidade||'')+' '+(o.responsavel||'')).toLowerCase();
+      if(!haystack.includes(search))return false;
+    }
+    return true;
+  });
+
+  // sort
+  ops.sort((a,b)=>{
+    let va='',vb='';
+    const ca=data.clientes.find(c=>c.id===a.clienteId);
+    const cb=data.clientes.find(c=>c.id===b.clienteId);
+    if(sitSort.col==='empresa'){va=ca?ca.razao:'';vb=cb?cb.razao:'';}
+    else if(sitSort.col==='valor'){va=parseCurrency(a.valor);vb=parseCurrency(b.valor);return sitSort.dir==='asc'?va-vb:vb-va;}
+    else if(sitSort.col==='feePerc'){va=parsePerc(a.feePerc);vb=parsePerc(b.feePerc);return sitSort.dir==='asc'?va-vb:vb-va;}
+    else{va=(a[sitSort.col]||'').toLowerCase();vb=(b[sitSort.col]||'').toLowerCase();}
+    if(va<vb)return sitSort.dir==='asc'?-1:1;
+    if(va>vb)return sitSort.dir==='asc'?1:-1;
+    return 0;
+  });
+
+  // sort indicators
+  ['empresa','banco','produto','valor','feePerc','responsavel','status'].forEach(col=>{
+    const el=document.getElementById('sort-'+col);
+    if(el)el.textContent=sitSort.col===col?(sitSort.dir==='asc'?' ↑':' ↓'):'';
+  });
+
+  document.getElementById('sitCount').textContent=ops.length;
+  const tbody=document.getElementById('situacaoTable');
+  if(!ops.length){tbody.innerHTML=`<tr><td colspan="10"><div class="empty"><div class="empty-icon">▦</div><div class="empty-text">Nenhuma operação encontrada com esses filtros.</div></div></td></tr>`;return;}
+
+  // group by empresa for zebra
+  let lastEmp='';
+  tbody.innerHTML=ops.map(op=>{
+    const cli=data.clientes.find(c=>c.id===op.clienteId);
+    const empName=cli?cli.razao:'—';
+    const fee=getFeeValue(op);
+    const isNewEmp=empName!==lastEmp;
+    lastEmp=empName;
+    return`<tr style="${isNewEmp&&lastEmp!==empName?'border-top:2px solid rgba(201,168,76,0.15)':''}">
+      <td><div style="font-weight:600;color:var(--white)">${empName}</div>${cli&&cli.segmento?`<div style="font-size:11px;color:var(--text-dim)">${cli.segmento}</div>`:''}</td>
+      <td style="font-weight:500">${op.banco||'—'}</td>
+      <td>${op.produto||'—'}</td>
+      <td style="font-size:12.5px;color:var(--text-dim);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${op.finalidade||''}">${op.finalidade||'—'}</td>
+      <td class="mono" style="color:var(--white);font-weight:600">${op.valor?'R$ '+op.valor:'—'}</td>
+      <td class="mono" style="color:var(--gold)">${op.feePerc?op.feePerc+'%':'—'}</td>
+      <td class="mono" style="color:var(--gold)">${fee?fmtBRL(fee):'—'}</td>
+      <td style="font-size:12.5px">${op.responsavel||'—'}</td>
+      <td>${statusBadge(op.status)}</td>
+      <td><div class="action-btns">
+        <button class="icon-btn" onclick="openOpDetail('${op.id}')">👁</button>
+        <button class="icon-btn" onclick="editOperacao('${op.id}')">✏️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function sortSit(col){
+  if(sitSort.col===col)sitSort.dir=sitSort.dir==='asc'?'desc':'asc';
+  else{sitSort.col=col;sitSort.dir='asc';}
+  renderSituacao();
+}
+
+function clearSitFiltros(){
+  document.getElementById('sitSearch').value='';
+  document.getElementById('sitFilterEmpresa').value='';
+  document.getElementById('sitFilterBanco').value='';
+  document.getElementById('sitFilterProduto').value='';
+  document.getElementById('sitFilterStatus').value='';
+  renderSituacao();
+}
+
+// ── KANBAN ──
+const KANBAN_COLS=[
+  {status:'Cadastro',color:'#60a5fa'},
+  {status:'Banco',color:'#f59e0b'},
+  {status:'Banco / Cadastro',color:'#2dd4a0'},
+  {status:'Pausada',color:'#c9a84c'},
+  {status:'Aprovada',color:'#2dd4a0'},
+  {status:'Declinada Banco',color:'#f87171'},
+  {status:'Declinada Cliente',color:'#a78bfa'},
+  {status:'Declinada Renvix',color:'#f87171'},
+];
+
+function renderKanban(){
+  const q=(document.getElementById('kanbanSearch')?.value||'').toLowerCase();
+  const wrap=document.getElementById('kanbanWrap');
+
+  wrap.innerHTML=KANBAN_COLS.map(col=>{
+    let ops=data.operacoes.filter(o=>o.status===col.status);
+    if(q)ops=ops.filter(o=>{const cli=data.clientes.find(c=>c.id===o.clienteId);return(cli&&cli.razao.toLowerCase().includes(q))||(o.banco||'').toLowerCase().includes(q);});
+    const vol=ops.reduce((s,o)=>s+parseCurrency(o.valor),0);
+
+    const cards=ops.map(op=>{
+      const cli=data.clientes.find(c=>c.id===op.clienteId);
+      const fee=getFeeValue(op);
+      return`<div class="kanban-card" onclick="openOpDetail('${op.id}')" style="--col-color:${col.color}">
+        <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${col.color};border-radius:8px 0 0 8px"></div>
+        <div class="kanban-card-empresa">${cli?cli.razao:'—'}</div>
+        <div class="kanban-card-banco">${op.banco||'—'}${op.produto?' · '+op.produto:''}</div>
+        <div class="kanban-card-valor">${op.valor?'R$ '+op.valor:'—'}</div>
+        ${op.finalidade?`<div style="font-size:11px;color:var(--text-dim);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${op.finalidade}</div>`:''}
+        <div class="kanban-card-row">
+          <span class="kanban-card-produto">${op.produto||'—'}</span>
+          <span class="kanban-card-fee">${fee?fmtBRL(fee):(op.feePerc?op.feePerc+'%':'—')}</span>
+        </div>
+        ${op.responsavel?`<div style="font-size:10.5px;color:var(--text-dim);margin-top:5px">👤 ${op.responsavel}</div>`:''}
+      </div>`;
+    }).join('');
+
+    return`<div class="kanban-col">
+      <div class="kanban-col-header">
+        <span class="kanban-col-title" style="color:${col.color}">${col.status}</span>
+        <div class="kanban-col-meta">
+          <span class="kanban-col-count">${ops.length}</span>
+          ${vol?`<span class="kanban-col-vol">${fmtBRL(vol)}</span>`:''}
+        </div>
+      </div>
+      <div class="kanban-cards" id="kanban-col-${col.status.replace(/\s|\//g,'-')}">
+        ${ops.length?cards:`<div class="kanban-empty">Sem operações</div>`}
+        <div class="kanban-add" onclick="openOpForStatus('${col.status}')">+ Adicionar</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openOpForStatus(status){
+  openOperacaoModal();
+  setTimeout(()=>{document.getElementById('opStatus').value=status;},60);
+}
+
+function exportData(){
+  const rows=[['Cliente','Banco','Valor','Produto','Finalidade','Taxa','Fee %','Fee R$','Status','Responsável','Criado em']];
+  data.operacoes.forEach(op=>{
+    const cli=data.clientes.find(c=>c.id===op.clienteId);const fee=getFeeValue(op);
+    rows.push([cli?.razao||'',op.banco||'',op.valor||'',op.produto||'',op.finalidade||'',op.taxa||'',op.feePerc||'',fee?fee.toFixed(2):'',op.status||'',op.responsavel||'',op.criadoEm||'']);
+  });
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download='renvix_operacoes.csv';a.click();
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+document.getElementById('topbarDate').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+load();render();
+</script>
+</body>
+</html>
